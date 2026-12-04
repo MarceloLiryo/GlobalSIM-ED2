@@ -6,9 +6,8 @@ from typing import Any
 
 class Graph:
     """
-    Grafo ponderado não direcionado representado por lista de adjacência.
-    Cada vértice representa um país (código ISO) e cada aresta representa
-    uma conexão internacional com latência simulada em milissegundos.
+    Grafo ponderado não direcionado representado por lista de adjacência. Cada vértice representa um país
+    (código ISO) e cada aresta representa uma conexão internacional com latência simulada em milissegundos.
     """
 
     def __init__(self) -> None:

@@ -47,7 +47,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
+    max-width: none;
+    width: 96%;
     gap: 12px;
 }
 
@@ -58,6 +59,7 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
 }
 
 .brand-badge {
@@ -72,6 +74,8 @@ body {
 .nav-links {
     display: flex;
     gap: 12px;
+    min-width: 0;
+    overflow-x: auto;
 }
 
 .nav-link {
@@ -81,6 +85,7 @@ body {
     padding: 6px 12px;
     border-radius: 6px;
     transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -91,6 +96,15 @@ body {
 .nav-admin {
     background: var(--primary);
     color: #fff;
+}
+
+.nav-section {
+    background: #1e3a5f;
+    color: #fff;
+}
+
+.nav-section:hover {
+    background: #285078;
 }
 
 /* Layout Principal */
@@ -752,6 +766,14 @@ body {
     border-radius: 999px;
     margin-bottom: 8px;
 }
+.about-logo {
+    display: block;
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin: 12px auto;
+}
+
 .about-featured h2 {
     font-size: 1.45rem;
     margin-bottom: 10px;
