@@ -21,7 +21,7 @@ class Node:
 
     @property
     def is_leaf(self) -> bool:
-        """Retorna True se o nó for folha (não possui nós filhos)."""
+        # Retorna True se o nó for folha (não possui nós filhos).
         return len(self.lower_nodes) == 0
 
     def __repr__(self) -> str:
@@ -49,9 +49,7 @@ class BTree:
         self.last_search_comparisons: int = 0
 
     def __tree_create_layer(self, keys: list[Any] | Any) -> None:
-        """
-        Insere chaves sequencialmente na Árvore B para criar/popular as camadas da árvore.
-        """
+        # Insere chaves sequencialmente na Árvore B para criar/popular as camadas da árvore.
         if isinstance(keys, (list, tuple, set)):
             for key in keys:
                 self.tree_insert(key)
@@ -59,7 +57,7 @@ class BTree:
             self.tree_insert(keys)
 
     def _update_node_full(self, node: Node) -> None:
-        """Atualiza a flag full do nó com base em node_size."""
+        # Atualiza a flag full do nó com base em node_size.
         node.full = len(node.keys) >= self.node_size
 
     def tree_insert(
@@ -69,10 +67,8 @@ class BTree:
         value: Any = None,
     ) -> bool:
         """
-        Insere uma chave (e valor opcional) na Árvore B.
-        A inserção ocorre nas folhas. Caso um nó atinja capacidade superior a node_size,
-        ele é dividido (split) promovendo a chave mediana para o nó pai.
-        Se a raiz se dividir, cria uma nova raiz aumentando a altura da árvore.
+        Insere uma chave (e valor opcional) na Árvore B. A inserção ocorre nas folhas. Caso um nó atinja capacidade superior a node_size,
+        ele é dividido (split) promovendo a chave mediana para o nó pai. Se a raiz se dividir, cria uma nova raiz aumentando a altura da árvore.
         """
         if node is not None and node is not self.root:
             existing_node, existing_idx = self.search_node(input)
@@ -187,7 +183,6 @@ class BTree:
         # O nó atual se torna o nó esquerdo
         left_keys = node.keys[:mid]
         left_values = node.values[:mid] if node.values else []
-
         right_keys = node.keys[mid + 1 :]
         right_values = node.values[mid + 1 :] if node.values else []
 
@@ -205,7 +200,7 @@ class BTree:
 
         self._update_node_full(node)
         self._update_node_full(right_node)
-
+        
         return True, promoted_key, right_node, promoted_val
 
     def tree_node_fix(self, target: Any = None) -> None:
@@ -222,7 +217,7 @@ class BTree:
         self._check_and_fix_overflow(self.root)
 
     def _check_and_fix_overflow(self, node: Node) -> None:
-        """Varre recursivamente a árvore corrigindo eventuais nós em overflow."""
+        # Varre recursivamente a árvore corrigindo eventuais nós em overflow.
         if not node:
             return
         for child in node.lower_nodes:
@@ -280,10 +275,7 @@ class BTree:
 
     def search_node(
         self, key: Any, node: Node | None = None
-    ) -> tuple[Node | None, int | None]:
-        """
-        Retorna o nó e o índice onde a chave foi encontrada, ou (None, None).
-        """
+    ) -> tuple[Node | None, int | None]: # Retorna o nó e o índice onde a chave foi encontrada, ou (None, None).
         if node is None:
             node = self.root
 
@@ -299,8 +291,7 @@ class BTree:
             return self.search_node(key, node.lower_nodes[len(node.keys)])
         return (None, None)
 
-    def insert(self, key: Any, value: Any = None) -> bool:
-        """Alias para tree_insert."""
+    def insert(self, key: Any, value: Any = None) -> bool: # Alias para tree_insert.
         return self.tree_insert(key, value=value)
 
     def tree_delete(self, key: Any) -> bool:
@@ -383,7 +374,7 @@ class BTree:
         return True
 
     def _rebalance_path(self, path: list[tuple[Node, int]]) -> None:
-        """Percorre a pilha de ancestrais rebalanceando nós em underflow."""
+        # Percorre a pilha de ancestrais rebalanceando nós em underflow.
         for p, child_idx in reversed(path):
             child = p.lower_nodes[child_idx]
             if len(child.keys) < self.min_keys:
@@ -392,14 +383,14 @@ class BTree:
                 self._update_node_full(child)
 
     def _rebalance_child(self, parent: Node, child_idx: int) -> None:
-        """Rebalanceia um filho emprestando de um irmão ou realizando fusão (merge)."""
+        # Rebalanceia um filho emprestando de um irmão ou realizando fusão (merge).
         child = parent.lower_nodes[child_idx]
 
         # 1. Tenta emprestar do irmão à esquerda
         if child_idx > 0:
             left_sibling = parent.lower_nodes[child_idx - 1]
-            if len(left_sibling.keys) > self.min_keys:
-                # Rotaciona para a direita
+            if len(left_sibling.keys) > self.min_keys: # Rotaciona para a direita
+
                 borrowed_parent_key = parent.keys[child_idx - 1]
                 borrowed_parent_val = (
                     parent.values[child_idx - 1]
@@ -426,8 +417,7 @@ class BTree:
         # 2. Tenta emprestar do irmão à direita
         if child_idx < len(parent.lower_nodes) - 1:
             right_sibling = parent.lower_nodes[child_idx + 1]
-            if len(right_sibling.keys) > self.min_keys:
-                # Rotaciona para a esquerda
+            if len(right_sibling.keys) > self.min_keys: # Rotaciona para a esquerda
                 borrowed_parent_key = parent.keys[child_idx]
                 borrowed_parent_val = (
                     parent.values[child_idx]
@@ -452,8 +442,7 @@ class BTree:
                 return
 
         # 3. Nenhum irmão pode emprestar -> Fusão (Merge)
-        if child_idx > 0:
-            # Funde com o irmão esquerdo
+        if child_idx > 0: # Funde com o irmão esquerdo
             left_sibling = parent.lower_nodes[child_idx - 1]
             sep_key = parent.keys.pop(child_idx - 1)
             sep_val = (
@@ -474,8 +463,8 @@ class BTree:
             parent.lower_nodes.pop(child_idx)
             self._update_node_full(left_sibling)
             self._update_node_full(parent)
-        else:
-            # Funde com o irmão direito
+        else: # Funde com o irmão direito
+
             right_sibling = parent.lower_nodes[child_idx + 1]
             sep_key = parent.keys.pop(child_idx)
             sep_val = (
@@ -498,17 +487,17 @@ class BTree:
             self._update_node_full(parent)
 
     def _adjust_root(self) -> None:
-        """Ajusta a raiz se ela ficou vazia após fusão sucessiva."""
+        # Ajusta a raiz se ela ficou vazia após fusão sucessiva.
         if len(self.root.keys) == 0 and len(self.root.lower_nodes) > 0:
             self.root = self.root.lower_nodes[0]
         self._update_node_full(self.root)
 
     def remove(self, key: Any) -> bool:
-        """Alias para tree_delete."""
+        # Alias para tree_delete.
         return self.tree_delete(key)
 
-    def inorder(self, node: Node | None = None) -> list[Any]:
-        """Retorna uma lista ordenada com todas as chaves da Árvore B (in-order traversal)."""
+    def inorder(self, node: Node | None = None) -> list[Any]: #
+        # Retorna uma lista ordenada com todas as chaves da Árvore B (in-order traversal).
         if node is None:
             if len(self.root.keys) == 0 and len(self.root.lower_nodes) == 0:
                 return []
@@ -528,11 +517,11 @@ class BTree:
         return result
 
     def list_keys(self) -> list[Any]:
-        """Retorna todas as chaves em ordem crescente."""
+        # Retorna todas as chaves em ordem crescente.
         return self.inorder()
 
     def list_items(self, node: Node | None = None) -> list[tuple[Any, Any]]:
-        """Retorna pares (chave, valor) em ordem crescente."""
+        # Retorna pares (chave, valor) em ordem crescente.
         if node is None:
             if len(self.root.keys) == 0 and len(self.root.lower_nodes) == 0:
                 return []
@@ -555,7 +544,7 @@ class BTree:
         return items
 
     def height(self) -> int:
-        """Calcula a altura da Árvore B (0 se apenas a raiz existir)."""
+        # Calcula a altura da Árvore B (0 se apenas a raiz existir).
         h = 0
         curr = self.root
         while curr and not curr.is_leaf and len(curr.lower_nodes) > 0:
@@ -564,7 +553,7 @@ class BTree:
         return h
 
     def count_nodes(self, node: Node | None = None) -> int:
-        """Conta a quantidade total de nós na Árvore B."""
+        # Conta a quantidade total de nós na Árvore B.
         if node is None:
             if len(self.root.keys) == 0 and len(self.root.lower_nodes) == 0:
                 return 0
@@ -576,9 +565,7 @@ class BTree:
         return total
 
     def get_metrics(self) -> dict[str, Any]:
-        """
-        Retorna as métricas de instrumentação da Árvore B para monitoramento no sistema.
-        """
+        # Retorna as métricas de instrumentação da Árvore B para monitoramento no sistema.
         keys = self.list_keys()
         return {
             "node_size": self.node_size,
@@ -592,7 +579,7 @@ class BTree:
         }
 
     def to_dict(self, node: Node | None = None) -> dict[str, Any]:
-        """Exporta a estrutura da árvore em formato de dicionário hierárquico."""
+        # Exporta a estrutura da árvore em formato de dicionário hierárquico.
         if node is None:
             node = self.root
         return {
@@ -603,7 +590,7 @@ class BTree:
         }
 
     def print_tree(self) -> None:
-        """Exibe uma representação visual nível a nível da Árvore B no terminal."""
+        # Exibe uma representação visual nível a nível da Árvore B no terminal.
         if not self.root or (len(self.root.keys) == 0 and self.root.is_leaf):
             print("Árvore B vazia.")
             return
